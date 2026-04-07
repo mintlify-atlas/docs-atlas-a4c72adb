@@ -1,0 +1,111 @@
+---
+title: 'Local Development Setup'
+description: 'Set up the Golden Gate System on your local machine for development.'
+---
+
+This guide walks you through cloning the repository, installing dependencies, and running the Golden Gate System locally with AWS Amplify Gen 2.
+
+## Prerequisites
+
+Before you begin, make sure you have the following installed and configured:
+
+- **Node.js 18+** — required by the Vite build toolchain and AWS Amplify CLI
+- **npm** — bundled with Node.js; used to install dependencies and run scripts
+- **AWS account** — with credentials configured locally (via `~/.aws/credentials` or environment variables)
+
+## Setup steps
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/gabrielciprianoo/goldengate-system.git
+    cd goldengate-system
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    ```bash
+    npm install
+    ```
+
+    This installs all runtime and development dependencies, including React, AWS Amplify, Vite, TypeScript, ESLint, and Sass.
+  </Step>
+
+  <Step title="Start the Amplify sandbox">
+    ```bash
+    npx ampx sandbox
+    ```
+
+    The Amplify sandbox provisions a personal cloud environment backed by your AWS account. It watches your `amplify/` backend definitions and deploys changes in real time. Leave this process running in a separate terminal while you develop.
+
+    <Note>
+      Running `npx ampx sandbox` generates an `amplify_outputs.json` file at the root of the project. This file contains endpoint URLs, Cognito user pool IDs, AppSync API details, and other environment-specific values that the frontend reads at runtime. Do not commit this file — it is specific to your personal sandbox environment.
+    </Note>
+  </Step>
+
+  <Step title="Start the development server">
+    ```bash
+    npm run dev
+    ```
+
+    This runs the `vite` command, which starts a local dev server with hot module replacement. Open the URL printed in your terminal (typically `http://localhost:5173`) to view the application.
+  </Step>
+</Steps>
+
+## Available scripts
+
+All scripts are defined in `package.json` and run via `npm run <script>`.
+
+| Script | Command | Description |
+|--------|---------|-------------|
+| `dev` | `vite` | Starts the Vite development server with HMR |
+| `build` | `tsc && vite build` | Type-checks the project, then bundles for production |
+| `lint` | `eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0` | Lints all TypeScript and TSX source files |
+| `preview` | `vite preview` | Serves the production build locally for verification |
+
+### Build
+
+```bash
+npm run build
+```
+
+The build command runs in two phases:
+
+1. **`tsc`** — TypeScript compiler validates the entire codebase for type errors. The build will fail if any type errors are present.
+2. **`vite build`** — Vite bundles the application for production, outputting to the `dist/` directory.
+
+### Lint
+
+```bash
+npm run lint
+```
+
+Runs ESLint across all `.ts` and `.tsx` files. See [Testing](/development/testing) for full details on the lint configuration.
+
+<Tip>
+  Use `npm run preview` after a successful build to serve the `dist/` folder locally and verify the production output before deploying. This starts a static file server that mirrors the behaviour you will see in a deployed environment.
+</Tip>
+
+## Vite configuration
+
+The Vite configuration is defined in `vite.config.ts`:
+
+```typescript
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: 'modern-compiler', // or "modern", "legacy"
+      },
+    },
+  },
+})
+```
+
+- **`@vitejs/plugin-react`** — enables React Fast Refresh and JSX transform for the dev server and build.
+- **SCSS `modern-compiler` API** — uses the modern Dart Sass compiler API (as opposed to the legacy JavaScript API). This removes deprecation warnings from Sass and is compatible with `sass` v1.87+.

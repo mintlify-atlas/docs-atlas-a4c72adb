@@ -1,97 +1,62 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Golden Gate System"
+description: "A full-stack workshop management system built with React, Vite, and AWS Amplify Gen 2 — featuring secure authentication, real-time data, and department-specific workflows."
 ---
 
-## Setting up
+Welcome to the Golden Gate System documentation. This platform helps workshop teams manage operations across every department — from reception and diagnosis to parts, assembly, and accounting — all backed by a cloud-native AWS infrastructure.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Set up the project and run it locally in minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Deploy to AWS" icon="cloud" href="/deployment">
+    Deploy your workshop system to AWS Amplify hosting
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Authentication" icon="lock" href="/features/authentication">
+    Secure user sign-up and sign-in via Amazon Cognito
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Data API" icon="database" href="/features/data-api">
+    Real-time GraphQL API powered by AWS AppSync and DynamoDB
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What is Golden Gate System?
 
-Everything you need to create world-class documentation.
+Golden Gate System is a full-stack web application built on **AWS Amplify Gen 2** that provides workshop businesses with a unified platform to manage their operations. It integrates:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+- **Amazon Cognito** for secure, email-based user authentication
+- **AWS AppSync** for a real-time GraphQL API
+- **Amazon DynamoDB** for scalable, owner-scoped data storage
+- **React + Vite** frontend with a custom SCSS design system
 
-## Need inspiration?
+## Get started
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Clone the repository">
+    Get the source code and install dependencies on your local machine.
+  </Step>
+  <Step title="Configure AWS Amplify">
+    Set up your Amplify Gen 2 backend with authentication and data resources.
+  </Step>
+  <Step title="Run locally">
+    Start the development server and connect to your cloud backend sandbox.
+  </Step>
+  <Step title="Deploy to production">
+    Push to AWS Amplify hosting for a fully managed CI/CD pipeline.
+  </Step>
+</Steps>
+
+<CardGroup cols={2}>
+  <Card title="Workshop modules" icon="wrench" href="/features/workshop-modules">
+    Learn about department-specific features and color-coded workflows
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Explore the data models, authorization rules, and backend resources
+  </Card>
+  <Card title="Configuration" icon="gear" href="/configuration/amplify-setup">
+    Configure Amplify backend resources for your environment
+  </Card>
+  <Card title="Contributing" icon="users" href="/development/contributing">
+    Contribution guidelines, code of conduct, and security reporting
+  </Card>
+</CardGroup>

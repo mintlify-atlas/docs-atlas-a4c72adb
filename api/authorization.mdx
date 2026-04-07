@@ -1,0 +1,85 @@
+---
+title: "Authorization"
+description: "How owner-based rules, Cognito user pools, and API keys control access to Golden Gate System data."
+---
+
+The Golden Gate System uses Amplify's authorization rules to control who can read and write each record. Authorization is declared directly on the schema, co-located with your data model.
+
+## Owner-based authorization
+
+The `Todo` model uses owner-based authorization:
+
+```typescript
+Todo: a
+  .model({
+    content: a.string(),
+  }).authorization(allow => [allow.owner()])
+```
+
+`allow.owner()` means:
+
+- When a user creates a record, Amplify automatically writes their Cognito identity into an `owner` field on the record.
+- All subsequent `read`, `update`, and `delete` operations are restricted to the user whose identity matches that `owner` field.
+- No other authenticated user can access, modify, or delete the record.
+
+This rule is enforced server-side by AppSync resolvers — it is not possible to bypass it from the client.
+
+## Default authorization mode
+
+The data resource sets `defaultAuthorizationMode` to `'userPool'`:
+
+```typescript
+authorizationModes: {
+  defaultAuthorizationMode: 'userPool',
+}
+```
+
+Every API request must include a valid Cognito JWT. Unauthenticated requests are rejected at the AppSync level before any resolver runs.
+
+## API key authorization
+
+The data resource also configures an API key:
+
+```typescript
+apiKeyAuthorizationMode: {
+  expiresInDays: 30,
+},
+```
+
+<Note>
+  The API key expires 30 days after it is generated. Rotate it before expiration to avoid downtime in any public-facing features that depend on it.
+</Note>
+
+The API key is not used by default. It only applies to models that explicitly include a public access rule:
+
+<Warning>
+  API key access does not restrict records by user. Any client with a valid key can read and write all records on models that include `a.allow.public()`. Do not add a public rule to the `Todo` model unless you intend to expose all todos to unauthenticated users.
+</Warning>
+
+## Choosing an authorization rule
+
+| Rule | Who has access | When to use |
+|---|---|---|
+| `allow.owner()` | Only the user who created the record | Per-user data like todos, profiles, or settings |
+| `allow.authenticated()` | Any signed-in user | Shared reference data all users should read |
+| `allow.public()` | Anyone, including unauthenticated clients (requires API key) | Publicly visible content like product listings |
+
+### Combining rules
+
+You can combine multiple rules on a single model. For example, to allow any authenticated user to read todos but only the owner to write them:
+
+```typescript
+Todo: a
+  .model({
+    content: a.string(),
+  }).authorization(allow => [
+    allow.owner(),
+    allow.authenticated().to(['read']),
+  ])
+```
+
+## How authorization is evaluated
+
+AppSync evaluates the rules in order. The first rule that matches the request's auth context is applied. If no rule matches, the request is denied.
+
+The `owner` field is populated from the `sub` claim in the Cognito JWT by default. You can override the identity claim used for owner resolution in the `authorization` call if your setup requires a different field.

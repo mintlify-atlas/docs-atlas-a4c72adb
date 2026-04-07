@@ -1,0 +1,81 @@
+---
+title: "Data resource"
+description: "How the Golden Gate System configures AWS AppSync and DynamoDB using defineData."
+---
+
+The `defineData` function provisions an AWS AppSync GraphQL API and the underlying DynamoDB tables from a typed schema definition. It is configured in `amplify/data/resource.ts`.
+
+## Resource definition
+
+```typescript
+import { type ClientSchema, a, defineData } from "@aws-amplify/backend";
+
+const schema = a.schema({
+  Todo: a
+    .model({
+      content: a.string(),
+    }).authorization(allow => [allow.owner()]),
+});
+
+export type Schema = ClientSchema<typeof schema>;
+
+export const data = defineData({
+  schema,
+  authorizationModes: {
+    defaultAuthorizationMode: 'userPool',
+    apiKeyAuthorizationMode: {
+      expiresInDays: 30,
+    },
+  },
+});
+```
+
+## `defineData` parameters
+
+<ParamField body="schema" type="object" required>
+  The schema definition built with `a.schema()`. Amplify derives the full GraphQL schema, AppSync resolvers, and DynamoDB table configuration from this object.
+</ParamField>
+
+<ParamField body="authorizationModes.defaultAuthorizationMode" type="'userPool' | 'apiKey' | 'iam'">
+  The authorization mode used for all requests unless overridden at the model level. Set to `'userPool'` in this project, which means every request must carry a valid Cognito JWT.
+</ParamField>
+
+<ParamField body="authorizationModes.apiKeyAuthorizationMode.expiresInDays" type="number">
+  The number of days before the generated API key expires. Set to `30` in this project. The API key is only used for model operations that include `a.allow.public()`.
+</ParamField>
+
+## The `Schema` type
+
+```typescript
+export type Schema = ClientSchema<typeof schema>;
+```
+
+`ClientSchema` converts the runtime schema definition into a TypeScript type that describes every model, its fields, and its operations. Exporting `Schema` from this file lets your frontend code import it to type the data client.
+
+## Using `Schema` with `generateClient`
+
+Pass `Schema` as the type argument to `generateClient` in your frontend code:
+
+```typescript
+import { generateClient } from "aws-amplify/data";
+import type { Schema } from "@/amplify/data/resource";
+
+const client = generateClient<Schema>();
+```
+
+The typed client gives you:
+
+- Autocomplete for model names (`client.models.Todo`)
+- Type-checked field names and values in create/update calls
+- Inferred return types on list, get, create, update, and delete operations
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Todo model" icon="list-checks" href="/api/todo-model">
+    Field reference and CRUD examples for the Todo model.
+  </Card>
+  <Card title="Authorization" icon="shield-check" href="/api/authorization">
+    How owner rules, user pools, and API keys interact.
+  </Card>
+</CardGroup>

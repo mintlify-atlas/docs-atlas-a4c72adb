@@ -1,0 +1,181 @@
+---
+title: 'Amplify Setup'
+description: 'Configure the AWS Amplify Gen 2 backend for Golden Gate System, including auth, data, sandbox development, and pipeline deployment.'
+keywords: ['amplify', 'gen 2', 'backend', 'auth', 'data', 'sandbox', 'deployment']
+---
+
+The Golden Gate System backend is powered by AWS Amplify Gen 2. The backend is defined entirely in TypeScript — no YAML, no JSON config files — and is composed from individual resource modules that you wire together in a single entry point.
+
+## How the backend is structured
+
+The `amplify/` directory holds all backend resource definitions:
+
+```
+amplify/
+├── backend.ts          # Entry point — composes all resources
+├── auth/
+│   └── resource.ts     # Cognito authentication config
+└── data/
+    └── resource.ts     # AppSync GraphQL API + DynamoDB schema
+```
+
+### `backend.ts` — the composition root
+
+`amplify/backend.ts` is the single file that wires all resources together and hands them to Amplify:
+
+```typescript amplify/backend.ts
+import { defineBackend } from '@aws-amplify/backend';
+import { auth } from './auth/resource';
+import { data } from './data/resource';
+
+defineBackend({
+  auth,
+  data,
+});
+```
+
+`defineBackend` accepts an object whose keys become the named resources in your Amplify app. Each value is a resource constructed by its own `define*` factory. Amplify synthesizes the underlying AWS CDK constructs — Cognito User Pool, AppSync API, DynamoDB tables — from this single call.
+
+### `auth/resource.ts` — authentication
+
+Authentication is configured with `defineAuth`. The current setup enables email-based sign-in:
+
+```typescript amplify/auth/resource.ts
+import { defineAuth } from '@aws-amplify/backend';
+
+export const auth = defineAuth({
+  loginWith: {
+    email: true,
+  },
+});
+```
+
+This provisions a Cognito User Pool and an Identity Pool. To add social providers, MFA, or custom attributes, extend the `loginWith` and related options in this file.
+
+### `data/resource.ts` — data API
+
+The data layer is configured with `defineData`. It defines the GraphQL schema and authorization strategy:
+
+```typescript amplify/data/resource.ts
+import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
+
+const schema = a.schema({
+  Todo: a
+    .model({
+      content: a.string(),
+    })
+    .authorization(allow => [allow.owner()]),
+});
+
+export type Schema = ClientSchema<typeof schema>;
+
+export const data = defineData({
+  schema,
+  authorizationModes: {
+    defaultAuthorizationMode: 'userPool',
+    apiKeyAuthorizationMode: {
+      expiresInDays: 30,
+    },
+  },
+});
+```
+
+The `allow.owner()` rule means each record is only accessible to the user who created it. The default authorization mode is `userPool`, so all requests require a valid Cognito session. The API key mode is available as a secondary option for any `a.allow.public()` rules you add later.
+
+## Adding new resources
+
+To add a new resource to the backend:
+
+<Steps>
+  <Step title="Create a resource file">
+    Add a new file under `amplify/`, for example `amplify/storage/resource.ts`, and export your resource using the appropriate `define*` factory (e.g., `defineStorage`).
+
+    ```typescript amplify/storage/resource.ts
+    import { defineStorage } from '@aws-amplify/backend';
+
+    export const storage = defineStorage({
+      name: 'workshopAssets',
+      access: allow => ({
+        'uploads/*': [allow.authenticated.to(['read', 'write'])],
+      }),
+    });
+    ```
+  </Step>
+  <Step title="Import and register in backend.ts">
+    Import the new resource and pass it to `defineBackend`:
+
+    ```typescript amplify/backend.ts
+    import { defineBackend } from '@aws-amplify/backend';
+    import { auth } from './auth/resource';
+    import { data } from './data/resource';
+    import { storage } from './storage/resource';
+
+    defineBackend({
+      auth,
+      data,
+      storage,
+    });
+    ```
+  </Step>
+  <Step title="Restart the sandbox">
+    If you are running `npx ampx sandbox`, stop it and restart so it picks up the new resource.
+  </Step>
+</Steps>
+
+## Local development with the sandbox
+
+The Amplify sandbox gives you a personal, isolated cloud environment that hot-reloads as you change backend files.
+
+```bash
+npx ampx sandbox
+```
+
+The sandbox:
+
+- Deploys your `amplify/` configuration to a temporary AWS environment linked to your local IAM credentials
+- Watches for file changes and redeploys automatically
+- Writes `amplify_outputs.json` to your project root on every successful deploy
+
+Stop the sandbox with `Ctrl+C`. It tears down the cloud resources automatically.
+
+<AccordionGroup>
+  <Accordion title="Prerequisites for running the sandbox">
+    You need:
+
+    - AWS credentials configured locally (`aws configure` or environment variables)
+    - Node.js and npm installed
+    - The project dependencies installed (`npm ci`)
+
+    The credentials need sufficient IAM permissions to create Cognito, AppSync, DynamoDB, and IAM resources.
+  </Accordion>
+  <Accordion title="Resetting the sandbox">
+    To destroy and recreate the sandbox environment from scratch:
+
+    ```bash
+    npx ampx sandbox delete
+    npx ampx sandbox
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Pipeline deployment via `amplify.yml`
+
+For CI/CD deployments through the Amplify Console, the backend is deployed using the `pipeline-deploy` command defined in `amplify.yml`:
+
+```yaml amplify.yml
+version: 1
+backend:
+  phases:
+    build:
+      commands:
+        - npm ci --cache .npm --prefer-offline
+        - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+```
+
+`npx ampx pipeline-deploy` deploys the backend to the branch-specific environment in Amplify Console. The `$AWS_BRANCH` and `$AWS_APP_ID` environment variables are injected automatically by Amplify Hosting during CI builds — you do not set these manually.
+
+See [Environment Configuration](/configuration/environment) for a full breakdown of the `amplify.yml` file.
+
+<Note>
+  After every sandbox run or pipeline deployment, Amplify writes an `amplify_outputs.json` file to the project root. This file contains the generated API endpoints, Cognito pool IDs, and other runtime configuration that the frontend reads at startup via `Amplify.configure()`. Do not edit this file by hand — it is always overwritten by the next deploy. Add it to `.gitignore` if you are using the sandbox; the pipeline generates it fresh on each build.
+</Note>

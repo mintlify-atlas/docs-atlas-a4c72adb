@@ -1,0 +1,121 @@
+---
+title: "Workshop Modules"
+description: "Department modules in the Golden Gate System, each with a distinct color-coded identity in the UI."
+keywords: ["workshop", "departments", "modules", "reception", "diagnosis", "mounting", "admin", "testing", "parts", "accounting", "assembly"]
+---
+
+The Golden Gate System organizes workshop operations into distinct department modules. Each department represents a functional area of the workshop — from initial vehicle intake through final delivery — and has a dedicated color identity in the UI to make navigation and context switching immediately recognizable.
+
+<Info>
+  Department colors are defined as SCSS variables in `src/styles/themes/_colors.scss`. They are part of the design system and apply consistently across all UI components that reference a department context.
+</Info>
+
+## Departments
+
+<CardGroup cols={2}>
+  <Card title="Reception" icon="door-open">
+    Intake of vehicles and jobs. The entry point for new work orders entering the workshop.
+  </Card>
+  <Card title="Diagnosis" icon="stethoscope">
+    Technical assessment of vehicles. Technicians document findings and define the scope of work.
+  </Card>
+  <Card title="Mounting" icon="wrench">
+    Mechanical assembly work. Execution of repairs and component installations.
+  </Card>
+  <Card title="Admin" icon="clipboard">
+    Administrative operations. Internal documentation, scheduling, and staff coordination.
+  </Card>
+  <Card title="Testing" icon="flask">
+    Quality control and testing. Validates completed work before a vehicle is released.
+  </Card>
+  <Card title="Parts" icon="boxes-stacked">
+    Parts inventory and ordering. Tracks stock levels and manages supplier orders.
+  </Card>
+  <Card title="Accounting" icon="receipt">
+    Financial management. Invoicing, payments, and cost tracking across jobs.
+  </Card>
+  <Card title="Assembly" icon="screwdriver-wrench">
+    Final assembly and delivery. Prepares the vehicle for customer handoff.
+  </Card>
+</CardGroup>
+
+## Color system
+
+Each department maps to a dedicated SCSS variable in the design system:
+
+```scss src/styles/themes/_colors.scss
+// Colors for workshop system sections
+$color-reception:  #f44315;
+$color-diagnosis:  #4caf50;
+$color-mounting:   #616161;
+$color-admin:      #455a64;
+$color-testing:    #2196f3;
+$color-parts:      #ff9800;
+$color-accounting: #9c27b0;
+$color-assembly:   #795548;
+```
+
+These variables are consumed by UI components to color-code department badges, sidebar items, headers, and status indicators. Updating a variable in `_colors.scss` propagates the change across every component that uses it.
+
+## Authorization and data ownership
+
+All data in the system is owner-scoped. The `Todo` model (and any future department-specific models) uses `allow.owner()` authorization:
+
+```typescript amplify/data/resource.ts
+Todo: a
+  .model({
+    content: a.string(),
+  }).authorization(allow => [allow.owner()]),
+```
+
+This means:
+
+- A record created by a Reception user is only visible to that user.
+- Department users cannot access records created by users in other departments unless authorization rules are explicitly broadened.
+- The authenticated Cognito identity is the owner, determined automatically by Amplify at write time.
+
+When you extend the schema with department-specific models, apply the same `allow.owner()` rule unless cross-department visibility is explicitly required. See the [Data API](/features/data-api) page for guidance on adding models and authorization modes.
+
+## Workflow overview
+
+The typical flow of a job through the workshop follows the module sequence:
+
+<Steps>
+  <Step title="Reception">
+    A new job is created when a vehicle arrives. Basic customer and vehicle details are recorded.
+  </Step>
+  <Step title="Diagnosis">
+    A technician performs a technical assessment and logs findings. The scope of work is defined.
+  </Step>
+  <Step title="Parts">
+    Required parts are identified. Stock is checked and orders are placed with suppliers if needed.
+  </Step>
+  <Step title="Mounting">
+    Technicians carry out the mechanical work using the parts sourced in the previous step.
+  </Step>
+  <Step title="Testing">
+    Completed work is validated through quality control checks before the vehicle is cleared.
+  </Step>
+  <Step title="Assembly">
+    The vehicle is prepared for customer handoff. Final checks and documentation are completed.
+  </Step>
+  <Step title="Accounting">
+    An invoice is generated and payment is processed. Job costs are reconciled.
+  </Step>
+</Steps>
+
+The Admin module supports all stages by handling scheduling, internal coordination, and documentation that cuts across departments.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="Can I add a new department module?">
+    Yes. Add a new SCSS color variable to `src/styles/themes/_colors.scss` following the existing naming convention (`$color-<department>`), then reference it in your UI components. If the department needs its own data model, extend the schema in `amplify/data/resource.ts`.
+  </Accordion>
+  <Accordion title="Can multiple users share access to the same department records?">
+    Not by default. The current `allow.owner()` rule scopes all records to the creating user. To share records across a team or department, you can extend the authorization rules with `allow.group()` using Cognito user groups. Refer to the [Amplify Gen 2 auth documentation](https://docs.amplify.aws/gen2/build-a-backend/auth) for group configuration.
+  </Accordion>
+  <Accordion title="How do I override a department color for a specific component?">
+    Reference the SCSS variable directly in your component's stylesheet: `color: $color-reception`. Since all variables are defined in `_colors.scss`, you only need to import or forward that file in your component's SCSS module.
+  </Accordion>
+</AccordionGroup>

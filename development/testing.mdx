@@ -1,0 +1,152 @@
+---
+title: 'Testing'
+description: 'Lint and type-check the Golden Gate System codebase.'
+---
+
+The Golden Gate System enforces code quality through two complementary tools: **ESLint** for static analysis and **TypeScript** for type safety. Both run as part of the standard development workflow.
+
+## Linting
+
+Run ESLint across all TypeScript and TSX source files:
+
+```bash
+npm run lint
+```
+
+This executes:
+
+```bash
+eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0
+```
+
+### Flags explained
+
+| Flag | Effect |
+|------|--------|
+| `--ext ts,tsx` | Restricts linting to TypeScript source files only |
+| `--report-unused-disable-directives` | Flags any `// eslint-disable` comments that no longer suppress an actual violation |
+| `--max-warnings 0` | Treats every warning as a build error — zero warnings are tolerated |
+
+<Info>
+  The `--max-warnings 0` flag means the lint step fails even for warnings, not just errors. Every lint rule violation must be resolved before the command exits successfully.
+</Info>
+
+### ESLint configuration
+
+The ESLint configuration lives in `.eslintrc.cjs`:
+
+```javascript
+module.exports = {
+  root: true,
+  env: { browser: true, es2020: true },
+  extends: [
+    'eslint:recommended',
+    'plugin:@typescript-eslint/recommended',
+    'plugin:react-hooks/recommended',
+  ],
+  ignorePatterns: ['dist', '.eslintrc.cjs'],
+  parser: '@typescript-eslint/parser',
+  plugins: ['react-refresh'],
+  rules: {
+    'react-refresh/only-export-components': [
+      'warn',
+      { allowConstantExport: true },
+    ],
+  },
+}
+```
+
+The configuration composes three rule sets:
+
+- **`eslint:recommended`** — core ESLint rules covering common JavaScript mistakes
+- **`plugin:@typescript-eslint/recommended`** — TypeScript-specific rules using `@typescript-eslint/parser` and `@typescript-eslint/eslint-plugin`
+- **`plugin:react-hooks/recommended`** — enforces the [Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks) and exhaustive dependency arrays for `useEffect` and similar hooks
+
+The `react-refresh` plugin adds one additional rule: components should only export React components (with `allowConstantExport: true` to permit named constant exports alongside default exports). This keeps Vite's Hot Module Replacement reliable during development.
+
+The `dist/` output directory and the `.eslintrc.cjs` config file itself are excluded from linting via `ignorePatterns`.
+
+## Type checking
+
+TypeScript type checking runs automatically as the first step of every production build:
+
+```bash
+npm run build
+# equivalent to: tsc && vite build
+```
+
+To run a type check independently without producing build output:
+
+```bash
+npx tsc --noEmit
+```
+
+The `--noEmit` flag is already set in `tsconfig.json`, so running `tsc` directly (without extra flags) also performs a check-only pass.
+
+### TypeScript configuration
+
+The main compiler configuration is in `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}
+```
+
+<Info>
+  The project uses TypeScript strict mode (`"strict": true`). This enables a collection of checks — including `strictNullChecks`, `strictFunctionTypes`, and `noImplicitAny` — that catch a wide class of runtime bugs at compile time.
+</Info>
+
+#### Key options
+
+| Option | Value | Effect |
+|--------|-------|--------|
+| `strict` | `true` | Enables all strict type-checking flags |
+| `noUnusedLocals` | `true` | Errors on declared variables that are never read |
+| `noUnusedParameters` | `true` | Errors on function parameters that are never used |
+| `noFallthroughCasesInSwitch` | `true` | Errors on `switch` cases that fall through without a `break` or `return` |
+| `noEmit` | `true` | Type-checks only; Vite handles transpilation and bundling |
+| `moduleResolution` | `bundler` | Resolves modules the way a bundler (Vite) does, supporting `.ts` extension imports |
+| `isolatedModules` | `true` | Ensures each file can be safely transpiled in isolation, compatible with esbuild |
+
+### Node config
+
+`tsconfig.node.json` applies to `vite.config.ts` specifically:
+
+```json
+{
+  "compilerOptions": {
+    "composite": true,
+    "skipLibCheck": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowSyntheticDefaultImports": true,
+    "strict": true
+  },
+  "include": ["vite.config.ts"]
+}
+```
+
+This is a [TypeScript project reference](https://www.typescriptlang.org/docs/handbook/project-references.html) that allows the Vite config to be type-checked independently with Node-appropriate settings while sharing the same strict mode requirements.

@@ -1,80 +1,115 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start"
+description: "Get the Golden Gate System running on your local machine in four steps."
 ---
 
-## Get started in three steps
+This guide takes you from zero to a running local development server connected to a live Amplify cloud sandbox.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, make sure you have the following installed and configured:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+- **Node.js** v18 or later (includes `npm`)
+- **AWS account** with permissions to create Cognito, AppSync, and DynamoDB resources
+- **AWS credentials** configured in your environment (`aws configure` or environment variables)
 
-### Step 2: Deploy your changes
+<Note>
+  The Amplify sandbox (`npx ampx sandbox`) provisions real AWS resources in your account. Make sure your AWS credentials have sufficient IAM permissions before running it. See the [AWS IAM documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/getting-started.html) for details on setting up credentials.
+</Note>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+## Steps
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Steps>
+  <Step title="Clone the repository">
+    Clone the Golden Gate System repository to your local machine:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash
+    git clone https://github.com/gabrielciprianoo/goldengate-system.git
+    cd goldengate-system
+    ```
+  </Step>
 
-### Step 3: Go live
+  <Step title="Install dependencies">
+    Install all project dependencies using your preferred package manager:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    <CodeGroup>
+
+    ```bash npm
+    npm install
+    ```
+
+    ```bash yarn
+    yarn install
+    ```
+
+    ```bash pnpm
+    pnpm install
+    ```
+
+    </CodeGroup>
+
+    This installs the frontend dependencies (`react`, `aws-amplify`, `@aws-amplify/ui-react`) and the backend toolchain (`@aws-amplify/backend`, `@aws-amplify/backend-cli`, `aws-cdk-lib`).
+  </Step>
+
+  <Step title="Start the Amplify sandbox">
+    The sandbox provisions a personal cloud backend for local development. It deploys your auth and data resources to AWS and generates the `amplify_outputs.json` file that the frontend uses to connect.
+
+    ```bash
+    npx ampx sandbox
+    ```
+
+    Leave this process running in a terminal. It watches for changes to files under `amplify/` and automatically redeploys your backend when you save.
+
+    <Tip>
+      The first sandbox deployment takes a few minutes because Amplify creates the CloudFormation stacks from scratch. Subsequent changes are incremental and much faster.
+    </Tip>
+
+    Once the sandbox is ready, you will see an `amplify_outputs.json` file in the project root. This file contains your Cognito user pool ID, AppSync endpoint, and API keys — it is read by `src/main.tsx` at startup via `Amplify.configure(outputs)`.
+  </Step>
+
+  <Step title="Start the development server">
+    In a second terminal, start the Vite development server:
+
+    ```bash
+    npm run dev
+    ```
+
+    Vite starts on `http://localhost:5173` by default. Open that URL in your browser to see the application.
+
+    The full set of available scripts from `package.json` is:
+
+    ```json
+    "scripts": {
+      "dev": "vite",
+      "build": "tsc && vite build",
+      "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+      "preview": "vite preview"
+    }
+    ```
+  </Step>
+</Steps>
+
+## What's running
+
+After completing the steps above you have:
+
+- A Vite dev server at `http://localhost:5173` with hot module replacement
+- A live Amplify sandbox in your AWS account with a Cognito user pool and an AppSync GraphQL API
+- Owner-scoped DynamoDB data access — each authenticated user can only read and write their own records
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Deploying to AWS" icon="cloud" href="/deployment">
+    Connect your repository to Amplify Hosting for CI/CD.
+  </Card>
+  <Card title="Authentication" icon="lock" href="/features/authentication">
+    How the Cognito user pool and sign-in flow are configured.
+  </Card>
+  <Card title="Data API" icon="database" href="/features/data-api">
+    Extend the GraphQL schema and query data from your components.
+  </Card>
+  <Card title="Configuration" icon="gear" href="/configuration/amplify-setup">
+    Configure Amplify backend resources for different environments.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

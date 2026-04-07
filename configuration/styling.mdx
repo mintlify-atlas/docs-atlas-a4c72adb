@@ -1,0 +1,271 @@
+---
+title: 'Styling System'
+description: 'Reference for the Golden Gate System SCSS design system: colors, typography, spacing, breakpoints, and how to use the style modules in components.'
+keywords: ['scss', 'styles', 'design system', 'colors', 'typography', 'spacing', 'breakpoints']
+---
+
+The Golden Gate System uses a SCSS-based design system organized into three layers: base variables, theme tokens, and utility helpers. All styles are compiled by Vite using the `sass` package with the modern compiler API.
+
+## Directory structure
+
+```
+src/styles/
+├── main.scss              # Entry point — imports all layers
+├── base/
+│   ├── _variables.scss    # Breakpoints
+│   └── _typography.scss   # Font families and type scale
+├── themes/
+│   ├── _colors.scss       # Color palette and semantic tokens
+│   └── _spacing.scss      # Spacing scale
+└── utilities/             # Utility classes
+```
+
+The entry point `src/styles/main.scss` imports all three layers with SCSS `@use`:
+
+```scss src/styles/main.scss
+@use 'base';
+@use 'themes';
+@use 'utilities';
+```
+
+## Colors
+
+Defined in `src/styles/themes/_colors.scss`.
+
+### Brand colors
+
+```scss
+$color-primary: #f2122f;
+$color-secondary: #0f50a6;
+```
+
+### Primary palette
+
+The primary palette provides eleven steps from lightest to darkest, anchored at `$primary-700` which matches `$color-primary`:
+
+```scss
+$primary-100: #fff1f2;
+$primary-200: #ffe4e2;
+$primary-300: #ffcac9;
+$primary-400: #ffb0a3;
+$primary-500: #ff616e;
+$primary-600: #ff3041;
+$primary-700: #f2122f;   // = $color-primary
+$primary-800: #cb0a1a;
+$primary-900: #a80c19;
+$primary-950: #8a121c;
+$primary-1000: #4c0309;
+```
+
+### Secondary palette
+
+```scss
+$secondary-100: #eaf9ff;
+$secondary-200: #e0f0ff;
+$secondary-300: #b8e6ff;
+$secondary-400: #83d9ff;
+$secondary-500: #49c2ff;
+$secondary-600: #1aafff;
+$secondary-700: #0882ff;
+$secondary-800: #016bf4;
+$secondary-900: #0855c5;
+$secondary-950: #0f50a6;  // = $color-secondary
+$secondary-1000: #0e2e5d;
+```
+
+### State colors
+
+Use these for feedback states — alerts, validation messages, status indicators:
+
+```scss
+$color-info: #2f80ed;
+$color-success: #27ae60;
+$color-warning: #e2b93b;
+$color-error: #eb5757;
+```
+
+### Neutral colors and greyscale
+
+```scss
+// Blacks
+$color-black: #000000;
+$color-black-2: #1d1d1d;
+$color-black-3: #282828;
+$color-white: #ffffff;
+
+// Grey scale
+$gray-100: #333333;
+$gray-200: #4f4f4f;
+$gray-300: #828282;
+$gray-400: #bdbdbd;
+$gray-500: #e0e0e0;
+```
+
+### Workshop section colors
+
+Each department in the workshop has a dedicated color for use in section headers, badges, and navigation indicators:
+
+```scss
+$color-reception:   #f44315;
+$color-diagnosis:   #4caf50;
+$color-mounting:    #616161;
+$color-admin:       #455a64;
+$color-testing:     #2196f3;
+$color-parts:       #ff9800;
+$color-accounting:  #9c27b0;
+$color-assembly:    #795548;
+```
+
+## Typography
+
+Defined in `src/styles/base/_typography.scss`.
+
+### Font families
+
+```scss
+$font-heading: 'Oswald', sans-serif;
+$font-body: 'Lato', sans-serif;
+```
+
+Oswald is used for all headings (`h1`–`h6`). Lato is used for all body copy, labels, and UI text.
+
+### Type scale
+
+<AccordionGroup>
+  <Accordion title="Heading sizes">
+
+    | Variable | Size | Line height |
+    |---|---|---|
+    | `$h1-size` | `3.5rem` | `3.85rem` |
+    | `$h2-size` | `3rem` | `3.3rem` |
+    | `$h3-size` | `2.5rem` | `2.75rem` |
+    | `$h4-size` | `2rem` | `2.2rem` |
+    | `$h5-size` | `1.5rem` | `1.65rem` |
+    | `$h6-size` | `1.25rem` | `1.375rem` |
+
+    ```scss
+    $h1-size: 3.5rem;  $h1-line-height: 3.85rem;
+    $h2-size: 3rem;    $h2-line-height: 3.3rem;
+    $h3-size: 2.5rem;  $h3-line-height: 2.75rem;
+    $h4-size: 2rem;    $h4-line-height: 2.2rem;
+    $h5-size: 1.5rem;  $h5-line-height: 1.65rem;
+    $h6-size: 1.25rem; $h6-line-height: 1.375rem;
+    ```
+  </Accordion>
+  <Accordion title="Body text sizes">
+
+    | Variable | Size | Line height |
+    |---|---|---|
+    | `$body-lg-size` | `1.25rem` | `1.75rem` |
+    | `$body-md-size` | `1.125rem` | `1.575rem` |
+    | `$body-base-size` | `1rem` | `1.4rem` |
+    | `$body-sm-size` | `0.875rem` | `1.225rem` |
+
+    ```scss
+    $body-lg-size: 1.25rem;    $body-lg-line-height: 1.75rem;
+    $body-md-size: 1.125rem;   $body-md-line-height: 1.575rem;
+    $body-base-size: 1rem;     $body-base-line-height: 1.4rem;
+    $body-sm-size: 0.875rem;   $body-sm-line-height: 1.225rem;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Spacing
+
+Defined in `src/styles/themes/_spacing.scss`.
+
+The spacing scale uses ten steps on a loose geometric progression. All values are in `rem` with their pixel equivalents:
+
+```scss
+$spacing-1:  0.5rem;   // 8px
+$spacing-2:  1rem;     // 16px
+$spacing-3:  1.5rem;   // 24px
+$spacing-4:  2rem;     // 32px
+$spacing-5:  2.5rem;   // 40px
+$spacing-6:  3.5rem;   // 56px
+$spacing-7:  4.5rem;   // 72px
+$spacing-8:  5rem;     // 80px
+$spacing-9:  6rem;     // 96px
+$spacing-10: 7.5rem;   // 120px
+```
+
+Use `$spacing-1` through `$spacing-3` for component-level gaps (padding, gaps between elements). Use `$spacing-6` through `$spacing-10` for section-level layout (page padding, section margins).
+
+## Breakpoints
+
+Defined in `src/styles/base/_variables.scss`.
+
+```scss
+$breakpoint-desktop-hd: 1340px;
+$breakpoint-desktop:    1024px;
+$breakpoint-tablet:     768px;
+$breakpoint-mobile:     365px;
+```
+
+Use these in media queries via SCSS `@use` to keep breakpoints consistent across all components:
+
+```scss
+@use '../../styles/base/variables' as *;
+
+.workshop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  @media (max-width: $breakpoint-tablet) {
+    grid-template-columns: 1fr;
+  }
+}
+```
+
+## Importing styles in components
+
+To use variables in a component's SCSS module, import the relevant partial directly with `@use`:
+
+```scss src/components/WorkshopCard/WorkshopCard.module.scss
+@use '../../styles/themes/colors' as *;
+@use '../../styles/themes/spacing' as *;
+@use '../../styles/base/typography' as *;
+
+.card {
+  background-color: $color-white;
+  padding: $spacing-3;
+  font-family: $font-body;
+  font-size: $body-base-size;
+
+  &__title {
+    font-family: $font-heading;
+    font-size: $h5-size;
+    color: $color-primary;
+  }
+}
+```
+
+Then import the module in your React component:
+
+```tsx src/components/WorkshopCard/WorkshopCard.tsx
+import styles from './WorkshopCard.module.scss';
+
+export function WorkshopCard({ title }: { title: string }) {
+  return (
+    <div className={styles.card}>
+      <h5 className={styles.card__title}>{title}</h5>
+    </div>
+  );
+}
+```
+
+<Tip>
+  The `vite.config.ts` sets the SCSS preprocessor to `modern-compiler` mode:
+
+  ```typescript vite.config.ts
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: 'modern-compiler',
+      },
+    },
+  },
+  ```
+
+  This uses the Dart Sass modern API, which is faster and eliminates the deprecation warnings that appear with the legacy `@import` syntax. Always use `@use` and `@forward` in new SCSS files — never `@import`.
+</Tip>

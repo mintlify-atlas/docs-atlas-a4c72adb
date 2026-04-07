@@ -1,0 +1,113 @@
+---
+title: 'Contributing'
+description: 'Guidelines for contributing to the Golden Gate System.'
+---
+
+Thank you for your interest in contributing to the Golden Gate System. Whether you are reporting a bug, suggesting a feature, improving documentation, or submitting a pull request, all contributions are valued.
+
+Read this page before opening an issue or pull request to make sure we have the information needed to respond effectively.
+
+The full source is available at [github.com/gabrielciprianoo/goldengate-system](https://github.com/gabrielciprianoo/goldengate-system).
+
+## Reporting bugs and feature requests
+
+Use the [GitHub issue tracker](https://github.com/gabrielciprianoo/goldengate-system/issues) to report bugs or suggest new features.
+
+Before filing a new issue, check existing open and recently closed issues to avoid duplicates. When you do open an issue, include as much detail as possible:
+
+- A reproducible test case or series of steps
+- The version of the code you are using
+- Any modifications you have made that are relevant to the bug
+- Anything unusual about your environment or deployment
+
+## Pull request workflow
+
+<Steps>
+  <Step title="Work against the latest main branch">
+    Make sure your local checkout is up to date with `main` before you start. Check open and recently merged pull requests to confirm nobody has already addressed the same problem.
+  </Step>
+
+  <Step title="Open an issue for significant work">
+    For non-trivial changes, open an issue first to discuss the approach. This avoids wasted effort if the direction does not align with the project's goals.
+  </Step>
+
+  <Step title="Fork and branch">
+    Fork the repository on GitHub, then create a branch from `main` for your change.
+
+    ```bash
+    git checkout -b my-feature-branch
+    ```
+  </Step>
+
+  <Step title="Make focused changes">
+    Focus on the specific change you are contributing. Avoid mixing unrelated refactoring or reformatting into the same pull request — it makes review harder.
+  </Step>
+
+  <Step title="Pass lint and type checks">
+    Before committing, run the lint and type-check steps locally:
+
+    ```bash
+    npm run lint
+    npm run build
+    ```
+
+    Both commands must exit cleanly. See [Testing](/development/testing) for details on what each check validates.
+  </Step>
+
+  <Step title="Commit with clear messages">
+    Write commit messages that explain what changed and why. Push your branch to your fork.
+  </Step>
+
+  <Step title="Open a pull request">
+    Open a pull request from your fork against the `main` branch. Answer any questions in the pull request template. Monitor the pull request for automated CI feedback and stay engaged in the review conversation.
+  </Step>
+</Steps>
+
+GitHub's documentation on [forking a repository](https://help.github.com/articles/fork-a-repo/) and [creating a pull request](https://help.github.com/articles/creating-a-pull-request/) provides additional guidance if you are new to this workflow.
+
+## Code style requirements
+
+All contributions must pass the project's lint and type-check gates:
+
+<CardGroup cols={2}>
+  <Card title="ESLint" icon="shield-check">
+    Run `npm run lint` before opening a pull request. The `--max-warnings 0` flag means zero warnings are permitted — every violation must be resolved.
+  </Card>
+  <Card title="TypeScript" icon="code">
+    The project uses strict TypeScript. Run `npm run build` (or `npx tsc --noEmit`) to verify there are no type errors before submitting.
+  </Card>
+</CardGroup>
+
+Do not disable ESLint rules or TypeScript checks without a documented justification in the code.
+
+## Finding something to work on
+
+Looking at the existing [GitHub issues](https://github.com/gabrielciprianoo/goldengate-system/issues) is the best way to find an appropriate contribution. Issues labelled **help wanted** are a good starting point.
+
+## Code of conduct
+
+This project has adopted the [Amazon Open Source Code of Conduct](https://aws.github.io/code-of-conduct). For more information, see the [Code of Conduct FAQ](https://aws.github.io/code-of-conduct-faq) or contact [opensource-codeofconduct@amazon.com](mailto:opensource-codeofconduct@amazon.com) with any additional questions or comments.
+
+## License
+
+The Golden Gate System is licensed under the **MIT-0 License**. See the `LICENSE` file in the repository for the full text. When you submit a contribution, you confirm that your contribution is made under the same license.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How do I report a security issue?">
+    If you discover a potential security vulnerability in this project, **do not open a public GitHub issue**. Instead, notify AWS/Amazon Security through the [AWS vulnerability reporting page](http://aws.amazon.com/security/vulnerability-reporting/). This ensures the issue can be assessed and addressed before public disclosure.
+  </Accordion>
+
+  <Accordion title="What if my pull request fails CI?">
+    Pay attention to any automated CI failures reported on your pull request. Fix the failures in your branch and push updated commits. Stay involved in the pull request conversation — reviewers may leave comments that require action before the pull request can be merged.
+  </Accordion>
+
+  <Accordion title="Can I reformat existing code as part of my contribution?">
+    No. Please focus your pull request on the specific change you are contributing. Mixing reformatting or unrelated cleanup with functional changes makes the diff harder to review and may cause your pull request to be asked to split up or reverted.
+  </Accordion>
+
+  <Accordion title="Where can I ask questions about the project?">
+    Open a [GitHub issue](https://github.com/gabrielciprianoo/goldengate-system/issues) with the **question** label. This keeps discussions searchable and visible to the whole community.
+  </Accordion>
+</AccordionGroup>

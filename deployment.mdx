@@ -1,0 +1,120 @@
+---
+title: "Deploying to AWS"
+description: "Deploy the Golden Gate System to AWS Amplify Hosting using the built-in CI/CD pipeline."
+---
+
+AWS Amplify Hosting provides a fully managed CI/CD pipeline for the Golden Gate System. When you push to your repository, Amplify builds and deploys both the backend (Cognito, AppSync, DynamoDB) and the frontend (React + Vite) automatically.
+
+<Warning>
+  Before connecting your repository, make sure you have set the following environment variables in the Amplify console:
+
+  - `AWS_BRANCH` — the branch to deploy (e.g., `main`)
+  - `AWS_APP_ID` — your Amplify app ID (visible in the Amplify console URL)
+
+  The `npx ampx pipeline-deploy` command in `amplify.yml` reads both variables at build time. Deployment will fail if either is missing.
+</Warning>
+
+## How it works
+
+The repository includes an `amplify.yml` file at the project root that tells Amplify Hosting exactly how to build the backend and frontend:
+
+```yaml
+version: 1
+backend:
+  phases:
+    build:
+      commands:
+        - npm ci --cache .npm --prefer-offline
+        - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+frontend:
+  phases:
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .npm/**/*
+      - node_modules/**/*
+```
+
+**Backend phase** — Amplify runs `npm ci` with an offline cache, then calls `npx ampx pipeline-deploy`. This command deploys all backend resources (auth and data) for the target branch using CloudFormation. It also writes the `amplify_outputs.json` file that the frontend build reads to get endpoint URLs and configuration.
+
+**Frontend phase** — `npm run build` runs `tsc && vite build`, which type-checks the project and outputs a production bundle to the `dist/` directory. Amplify serves the contents of `dist/` as static assets from its global CDN.
+
+**Cache** — The `.npm` directory and `node_modules` are cached between builds to speed up installs.
+
+## Deployment steps
+
+<Steps>
+  <Step title="Push your code to GitHub">
+    Make sure your code is committed and pushed to a GitHub repository. Amplify Hosting connects directly to GitHub to trigger builds on every push.
+
+    ```bash
+    git add .
+    git commit -m "initial commit"
+    git push origin main
+    ```
+  </Step>
+
+  <Step title="Connect the repository to Amplify Hosting">
+    1. Open the [AWS Amplify console](https://console.aws.amazon.com/amplify/).
+    2. Choose **Create new app**.
+    3. Select **GitHub** as your Git provider and authorize Amplify to access your repositories.
+    4. Select the `goldengate-system` repository and the branch you want to deploy (e.g., `main`).
+    5. Amplify detects the `amplify.yml` file automatically — no additional build configuration is required.
+  </Step>
+
+  <Step title="Configure environment variables">
+    In the **Environment variables** section of the Amplify console, add:
+
+    | Variable | Value |
+    |---|---|
+    | `AWS_BRANCH` | `main` (or your target branch) |
+    | `AWS_APP_ID` | Your app ID from the Amplify console URL |
+
+    <Tip>
+      Your `AWS_APP_ID` appears in the Amplify console URL after you create the app: `https://console.aws.amazon.com/amplify/apps/<APP_ID>`.
+    </Tip>
+  </Step>
+
+  <Step title="Deploy">
+    Click **Save and deploy**. Amplify starts the build pipeline immediately.
+
+    The first deployment runs the backend phase first (`npx ampx pipeline-deploy`), then the frontend phase (`npm run build`). Subsequent deployments are incremental — only changed CloudFormation resources are updated.
+
+    When the build completes, Amplify provides a hosted URL for your application (e.g., `https://main.d1234abcd.amplifyapp.com`).
+  </Step>
+</Steps>
+
+## The `npx ampx pipeline-deploy` command
+
+`npx ampx pipeline-deploy` is the Amplify Gen 2 command for deploying backend resources in a CI/CD context. Unlike `npx ampx sandbox` (which is for local development), `pipeline-deploy` is designed to run in non-interactive environments like the Amplify build pipeline.
+
+It performs the following:
+
+1. Synthesizes CloudFormation templates from your `amplify/backend.ts` definition
+2. Deploys or updates the stacks in the AWS account associated with the build environment
+3. Writes `amplify_outputs.json` so the frontend build can embed the correct endpoint URLs and configuration
+
+For more details, see the [Amplify Gen 2 deploy a fullstack app guide](https://docs.amplify.aws/react/start/quickstart/#deploy-a-fullstack-app-to-aws).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Introduction" icon="book-open" href="/introduction">
+    Understand the overall architecture before customizing your deployment.
+  </Card>
+  <Card title="Configuration" icon="gear" href="/configuration/amplify-setup">
+    Configure backend resources for staging and production environments.
+  </Card>
+  <Card title="Authentication" icon="lock" href="/features/authentication">
+    Customize the Cognito user pool settings for your deployment.
+  </Card>
+  <Card title="Contributing" icon="users" href="/development/contributing">
+    Guidelines for contributing changes back to the project.
+  </Card>
+</CardGroup>

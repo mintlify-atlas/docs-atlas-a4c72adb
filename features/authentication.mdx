@@ -1,0 +1,114 @@
+---
+title: "Authentication"
+description: "Email-based authentication for Golden Gate System using Amazon Cognito via AWS Amplify Gen 2."
+keywords: ["authentication", "cognito", "amplify", "sign in", "sign up"]
+---
+
+Golden Gate System uses Amazon Cognito for authentication, configured through AWS Amplify Gen 2. Users authenticate with their email address. The `@aws-amplify/ui-react` package provides pre-built UI components so you don't need to build sign-in flows from scratch.
+
+## Auth resource definition
+
+The auth backend is defined in `amplify/auth/resource.ts`. It enables email as the sole login method:
+
+```typescript amplify/auth/resource.ts
+import { defineAuth } from '@aws-amplify/backend';
+
+/**
+ * Define and configure your auth resource
+ * @see https://docs.amplify.aws/gen2/build-a-backend/auth
+ */
+export const auth = defineAuth({
+  loginWith: {
+    email: true,
+  },
+});
+```
+
+This resource is registered with the Amplify backend in `amplify/backend.ts`:
+
+```typescript amplify/backend.ts
+import { defineBackend } from '@aws-amplify/backend';
+import { auth } from './auth/resource';
+import { data } from './data/resource';
+
+defineBackend({
+  auth,
+  data,
+});
+```
+
+## Connecting the frontend
+
+In `src/main.tsx`, `Amplify.configure(outputs)` reads the generated `amplify_outputs.json` file and connects the React app to the deployed Cognito user pool and other backend resources:
+
+```typescript src/main.tsx
+import { Amplify } from "aws-amplify";
+import outputs from "../amplify_outputs.json";
+import '@aws-amplify/ui-react/styles.css';
+
+Amplify.configure(outputs);
+```
+
+The `amplify_outputs.json` file is generated automatically when you deploy your backend with the Amplify CLI or sandbox. It contains endpoint URLs, region config, and client IDs — you never need to configure these manually.
+
+## User lifecycle
+
+<Steps>
+  <Step title="Registration">
+    The user submits their email address and a password. Cognito creates a new account in the user pool and sends a verification code to the provided email.
+  </Step>
+  <Step title="Email verification">
+    The user enters the verification code. Cognito marks the account as confirmed. Unverified accounts cannot sign in.
+  </Step>
+  <Step title="Sign in">
+    The user submits their email and password. On success, Cognito issues JWT tokens (ID token, access token, refresh token) and establishes an authenticated session.
+  </Step>
+  <Step title="Authenticated session">
+    The session is maintained by `aws-amplify`. Tokens are refreshed automatically. The user can access owner-scoped data through the Data API until they sign out or the session expires.
+  </Step>
+  <Step title="Sign out">
+    Calling the Amplify sign-out method invalidates the session and clears stored tokens from the browser.
+  </Step>
+</Steps>
+
+## Pre-built UI components
+
+The `@aws-amplify/ui-react` package (version `^6.5.5`) provides ready-to-use components for the entire auth flow. The `Authenticator` component wraps your application and handles sign-up, sign-in, email verification, and password reset without additional configuration:
+
+```typescript
+import { Authenticator } from '@aws-amplify/ui-react';
+import '@aws-amplify/ui-react/styles.css';
+
+function App() {
+  return (
+    <Authenticator>
+      {({ signOut, user }) => (
+        <main>
+          <h1>Welcome, {user?.signInDetails?.loginId}</h1>
+          <button onClick={signOut}>Sign out</button>
+        </main>
+      )}
+    </Authenticator>
+  );
+}
+```
+
+The `Authenticator` component reads the Amplify configuration set by `Amplify.configure(outputs)` and automatically connects to your Cognito user pool.
+
+## FAQ
+
+<AccordionGroup>
+  <Accordion title="How do I add social login providers?">
+    Add OAuth providers to the `loginWith` object in `amplify/auth/resource.ts`. Refer to the [Amplify Gen 2 auth documentation](https://docs.amplify.aws/gen2/build-a-backend/auth) for provider-specific configuration.
+  </Accordion>
+  <Accordion title="Where are tokens stored?">
+    By default, `aws-amplify` stores tokens in `localStorage`. You can configure storage to use `sessionStorage` or a custom implementation via `Amplify.configure`.
+  </Accordion>
+  <Accordion title="How do I access the current user in a component?">
+    Use the `useAuthenticator` hook from `@aws-amplify/ui-react`, or call `getCurrentUser()` from `aws-amplify/auth` to retrieve the signed-in user's attributes.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  Authentication is owner-scoped — data access through the API is tied to the authenticated user's identity. Each user can only read and modify records they own. See the [Data API](/features/data-api) page for details.
+</Note>

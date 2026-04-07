@@ -1,0 +1,89 @@
+{
+  "projectType": "saas",
+  "projectName": "Golden Gate System",
+  "projectDescription": "A full-stack workshop management system built with React, Vite, and AWS Amplify Gen 2, featuring secure authentication, real-time GraphQL API, and cloud-hosted database.",
+  "theme": "luma",
+  "primaryColor": "#040404",
+  "lightColor": "#6c4cb4",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "deployment"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/authentication",
+              "features/data-api",
+              "features/workshop-modules"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/amplify-setup",
+              "configuration/environment",
+              "configuration/styling"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/local-setup",
+              "development/testing",
+              "development/contributing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Data Models",
+            "pages": [
+              "api/overview",
+              "api/todo-model",
+              "api/authorization"
+            ]
+          },
+          {
+            "group": "Backend Resources",
+            "pages": [
+              "api/auth-resource",
+              "api/data-resource"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Email-based authentication via Amazon Cognito",
+    "Real-time GraphQL API powered by AWS AppSync",
+    "Owner-based DynamoDB data authorization",
+    "React + Vite frontend with SCSS design system",
+    "AWS Amplify Gen 2 infrastructure-as-code backend",
+    "Workshop management system with department-specific modules",
+    "CI/CD pipeline via AWS Amplify hosting"
+  ],
+  "publicApiSurface": [
+    "defineBackend({ auth, data })",
+    "defineAuth({ loginWith: { email: true } })",
+    "defineData({ schema, authorizationModes })",
+    "a.schema({ Todo: a.model({ content: a.string() }) })",
+    "generateClient<Schema>()",
+    "client.models.Todo.list()",
+    "client.models.Todo.create()",
+    "Amplify.configure(outputs)"
+  ]
+}

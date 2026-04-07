@@ -1,0 +1,60 @@
+---
+title: "Auth resource"
+description: "How the Golden Gate System configures Amazon Cognito authentication using defineAuth."
+---
+
+The Golden Gate System uses Amplify Gen 2's `defineAuth` function to provision and configure Amazon Cognito. The auth resource is defined in `amplify/auth/resource.ts`.
+
+## Resource definition
+
+```typescript
+import { defineAuth } from '@aws-amplify/backend';
+
+export const auth = defineAuth({
+  loginWith: {
+    email: true,
+  },
+});
+```
+
+This single configuration creates a Cognito User Pool and User Pool Client scoped to your Amplify app environment.
+
+## What gets created
+
+When you deploy the backend, Amplify provisions the following AWS resources from this definition:
+
+- **Cognito User Pool** — stores user accounts and handles password policies, MFA configuration, and account recovery.
+- **Cognito User Pool Client** — the app client your frontend uses to authenticate. Amplify writes its configuration into `amplify_outputs.json` automatically.
+
+You do not need to configure the User Pool Client manually. Amplify sets safe defaults for token expiration, refresh behavior, and allowed auth flows.
+
+## Configuration options
+
+<ParamField body="loginWith.email" type="boolean" required>
+  When `true`, users register and sign in with an email address. Amplify configures Cognito to use email as the username attribute and enables email-based account verification and password reset.
+</ParamField>
+
+## Email verification flow
+
+Because `loginWith.email` is `true`, Cognito sends a verification code to a user's email address during sign-up. The user must submit this code before their account is confirmed and they can sign in.
+
+<Steps>
+  <Step title="User submits sign-up form">
+    Your app calls `signUp` from `aws-amplify/auth` with the user's email and password.
+  </Step>
+  <Step title="Cognito sends verification email">
+    Cognito dispatches a one-time verification code to the provided email address.
+  </Step>
+  <Step title="User confirms their account">
+    Your app calls `confirmSignUp` with the code the user received. After confirmation, the account is active.
+  </Step>
+  <Step title="User signs in">
+    Your app calls `signIn` with email and password. On success, Cognito returns a set of JWT tokens (ID, access, and refresh tokens).
+  </Step>
+</Steps>
+
+The `@aws-amplify/ui-react` package provides pre-built `<Authenticator>` components that handle this entire flow without custom code.
+
+<Note>
+  For further details on Cognito configuration options available through `defineAuth` — including MFA, social providers, and custom attributes — see the [Amplify Gen 2 auth documentation](https://docs.amplify.aws/gen2/build-a-backend/auth).
+</Note>

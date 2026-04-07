@@ -1,0 +1,69 @@
+---
+title: "API Overview"
+description: "How the Golden Gate System exposes data through a GraphQL API backed by AWS AppSync."
+---
+
+The Golden Gate System uses AWS AppSync as its GraphQL endpoint. AppSync manages real-time subscriptions, offline support, and fine-grained authorization — all provisioned automatically by Amplify Gen 2.
+
+## Architecture
+
+Every data operation goes through a single AppSync endpoint. Amplify generates the full GraphQL schema from your `amplify/data/resource.ts` definition, including queries, mutations, and subscriptions for each model.
+
+The backend is composed of two resources wired together in `amplify/backend.ts`:
+
+```typescript
+import { defineBackend } from '@aws-amplify/backend';
+import { auth } from './auth/resource';
+import { data } from './data/resource';
+
+defineBackend({
+  auth,
+  data,
+});
+```
+
+## Authentication modes
+
+The API supports two authorization modes:
+
+| Mode | Used for |
+|---|---|
+| `userPool` (default) | Authenticated users via Amazon Cognito |
+| `apiKey` | Public access patterns using `a.allow.public()` |
+
+The default mode is `userPool`, meaning every request must come from a signed-in Cognito user unless a model explicitly opts in to public access rules.
+
+## Configuring the Amplify client
+
+Initialize Amplify once at your app's entry point using the generated `amplify_outputs.json` file. In the Golden Gate System this happens in `src/main.tsx`:
+
+```typescript
+import { Amplify } from "aws-amplify";
+import outputs from "../amplify_outputs.json";
+
+Amplify.configure(outputs);
+```
+
+## Generating a typed data client
+
+After configuring Amplify, generate a typed client anywhere in your frontend code. The `Schema` type exported from `amplify/data/resource.ts` gives you full TypeScript inference across all models and their fields.
+
+```typescript
+import { generateClient } from "aws-amplify/data";
+import type { Schema } from "@/amplify/data/resource";
+
+const client = generateClient<Schema>();
+```
+
+Use `client.models.<ModelName>` to perform CRUD operations. The client is fully typed — your IDE will autocomplete field names and flag type mismatches at compile time.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Todo model" icon="list-checks" href="/api/todo-model">
+    Fields, CRUD operations, and React usage for the Todo model.
+  </Card>
+  <Card title="Authorization" icon="shield-check" href="/api/authorization">
+    How owner-based rules, Cognito user pools, and API keys work together.
+  </Card>
+</CardGroup>
